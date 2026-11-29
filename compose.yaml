@@ -37,21 +37,54 @@ services:
       # GIF search: klipy or tenor, and its API key.
       BABBLA_GIF_PROVIDER: ${BABBLA_GIF_PROVIDER:-}
       BABBLA_GIF_API_KEY: ${BABBLA_GIF_API_KEY:-}
+      # Peer-to-peer files with croc, through the croc relay below. BABBLA_CROC_RELAYS= (empty)
+      # turns it off.
+      BABBLA_CROC_RELAYS: '${BABBLA_CROC_RELAYS-["croc:9009"]}'
+      BABBLA_CROC_PASS: ${BABBLA_CROC_PASS:-pass123}
+      BABBLA_CROC_CLI_RELAY: ${BABBLA_CROC_CLI_RELAY:-}
       # IPs of the reverse proxy whose X-Forwarded-* headers to trust.
       BABBLA_FORWARDED_ALLOW_IPS: ${BABBLA_FORWARDED_ALLOW_IPS:-127.0.0.1}
       LIVEKIT_URL: ${LIVEKIT_URL:-ws://localhost:7880}
       LIVEKIT_API_URL: http://livekit:7880
       LIVEKIT_API_KEY: babbla
       LIVEKIT_API_SECRET: ${LIVEKIT_API_SECRET:?Set LIVEKIT_API_SECRET in .env}
+      BABBLA_LIVEKIT_LOG_DIR: /livekit-logs
     volumes:
       - babbla-data:/data
+      # LiveKit's log (Server admin > Logs > LiveKit), written by the livekit service.
+      - livekit-logs:/livekit-logs:ro
+
+  # Runs once before livekit: copies logtee from the server image to the livekit-tools volume.
+  # logtee runs LiveKit and copies its output (still in docker compose logs) to a log file the
+  # server shows. An older server image without it leaves a stand-in that just runs LiveKit.
+  livekit-logtee:
+    image: ghcr.io/nikteg/babbla:${BABBLA_VERSION:-latest}
+    user: "0"
+    restart: "no"
+    entrypoint:
+      - sh
+      - -c
+      - |
+        if [ -x /usr/local/bin/logtee ]; then
+          cp /usr/local/bin/logtee /tools/logtee.new
+        else
+          printf '#!/bin/sh\nwhile [ "$$1" != -- ]; do shift; done; shift; exec "$$@"\n' > /tools/logtee.new
+        fi
+        chmod 755 /tools/logtee.new && mv -f /tools/logtee.new /tools/logtee
+    volumes:
+      - livekit-tools:/tools
 
   livekit:
-    # The released LiveKit image. Babbla's own builds add a patch that helps game streams
-    # recover from packet loss; everything works without it.
+    # The released LiveKit image, as in compose.yaml.
     image: livekit/livekit-server:v1.13.11
     restart: unless-stopped
     logging: *logging
+    depends_on:
+      livekit-logtee:
+        condition: service_completed_successfully
+    # LiveKit's output goes to docker compose logs and to /logs/livekit.log, rotated at 5 MB
+    # with 4 old files, for the babbla service to read.
+    entrypoint: ["/tools/logtee", "-file", "/logs/livekit.log", "--", "/livekit-server"]
     command: --config /etc/livekit.yaml
     ports:
       - "${LIVEKIT_PORT:-7880}:7880" # signalling, through the reverse proxy
@@ -59,9 +92,23 @@ services:
       - "7882:7882/udp"
     environment:
       LIVEKIT_KEYS: "babbla: ${LIVEKIT_API_SECRET}"
+    volumes:
+      - livekit-tools:/tools:ro
+      - livekit-logs:/logs
     configs:
       - source: livekit
         target: /etc/livekit.yaml
+
+  # The croc relay for peer-to-peer files. Only the server connects to it, so no ports are
+  # published. For the croc CLI too: publish 9009-9013, set BABBLA_CROC_CLI_RELAY and your own
+  # BABBLA_CROC_PASS.
+  croc:
+    image: docker.io/schollz/croc:11.6.5
+    restart: unless-stopped
+    logging: *logging
+    command: relay
+    environment:
+      CROC_PASS: ${BABBLA_CROC_PASS:-pass123}
 
 configs:
   livekit:
@@ -107,6 +154,9 @@ configs:
           - http://babbla:8000/api/livekit/webhook
       logging:
         level: info
+        json: true
 
 volumes:
   babbla-data:
+  livekit-logs:
+  livekit-tools:
