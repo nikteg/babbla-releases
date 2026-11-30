@@ -22,8 +22,15 @@ x-logging: &logging
 services:
   babbla:
     image: ghcr.io/nikteg/babbla:${BABBLA_VERSION:-latest}
-    restart: unless-stopped
+    # Gives up after 5 failed starts in a row instead of restarting a failing start forever.
+    restart: on-failure:5
+    # At most 1.5 cores, so a busy or looping server leaves the rest of the host responsive.
+    cpus: 1.5
     logging: *logging
+    depends_on:
+      # A failed migration stops `docker compose up` here: the running server stays as it was.
+      babbla-migrate:
+        condition: service_completed_successfully
     ports:
       # 127.0.0.1:8000 keeps it off the network (only a proxy on the host reaches it).
       - "${HTTP_PORT:-8000}:8000"
@@ -44,6 +51,9 @@ services:
       BABBLA_CROC_CLI_RELAY: ${BABBLA_CROC_CLI_RELAY:-}
       # IPs of the reverse proxy whose X-Forwarded-* headers to trust.
       BABBLA_FORWARDED_ALLOW_IPS: ${BABBLA_FORWARDED_ALLOW_IPS:-127.0.0.1}
+      # The largest file anyone can upload, in MB (the hard limit). Admins can set a lower
+      # soft limit for members in Server settings and can still upload up to this.
+      BABBLA_MAX_UPLOAD_MB: ${BABBLA_MAX_UPLOAD_MB:-25}
       LIVEKIT_URL: ${LIVEKIT_URL:-ws://localhost:7880}
       LIVEKIT_API_URL: http://livekit:7880
       LIVEKIT_API_KEY: babbla
@@ -53,6 +63,24 @@ services:
       - babbla-data:/data
       # LiveKit's log (Server admin > Logs > LiveKit), written by the livekit service.
       - livekit-logs:/livekit-logs:ro
+
+  # Runs once before babbla: backs up the database to /data/backups when migrations are pending
+  # (the last 5 are kept), then migrates it. The server still checks on start and migrates an
+  # older image's database itself (an image without `babbla migrate` skips this step).
+  babbla-migrate:
+    image: ghcr.io/nikteg/babbla:${BABBLA_VERSION:-latest}
+    restart: "no"
+    logging: *logging
+    entrypoint:
+      - sh
+      - -c
+      - |
+        if babbla --help | grep -q migrate; then exec babbla migrate; fi
+        echo "This image has no babbla migrate; the server migrates on start"
+    healthcheck:
+      disable: true
+    volumes:
+      - babbla-data:/data
 
   # Runs once before livekit: copies logtee from the server image to the livekit-tools volume.
   # logtee runs LiveKit and copies its output (still in docker compose logs) to a log file the
