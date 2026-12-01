@@ -6,18 +6,24 @@
 
 <p align="center">
   <a href="https://github.com/nikteg/babbla-releases/releases/latest"><b>Download the latest release</b></a>
-  &nbsp;–&nbsp; macOS, Windows and Linux
+  &nbsp;–&nbsp; macOS, Windows and Linux, or right in the browser
 </p>
 
 ## What you get
 
-- **Chat that feels good to use.** Channels in categories, markdown and code, pictures and video, link previews, reactions, replies, pins, threads and search.
-- **Drop-in voice.** Click a voice channel and you are in. Push to talk, per-person volume, noise suppression and cameras.
-- **Share your screen, and draw on it.** Point things out with strokes that show up right on the sharer's screen.
-- **Play together from afar.** Share a game and hand out controller slots: your friends' gamepads drive it as if they were on your couch.
+- **Chat that feels good to use.** Channels in categories, markdown and code, pictures and video, link previews, GIFs, reactions, replies, pins, threads, search, and reminders on messages.
+- **Your own emojis.** Upload server emojis or import them from 7TV, for messages, reactions and your status.
+- **Drop-in voice.** Click a voice channel and you are in. Push to talk, per-person volume, noise suppression and cameras. Get an alert when a friend hops in.
+- **Soundboard and join sounds.** Play short sounds into the call, and pick the one everyone hears when you arrive.
+- **Share your screen, and draw on it.** Point things out with strokes that show up right on the sharer's screen. Share from a second computer while you talk from the first.
+- **Play together from afar.** Babbla spots the game you are playing and streams it in one click. Hand out controller slots: your friends' gamepads drive it as if they were on your couch, over a direct connection when that is faster.
+- **Activities in a call.** Open a shared whiteboard or a game like Trash Golf together while you keep talking.
+- **Big files, peer to peer.** Send files over the upload limit straight from your computer with croc.
 - **Direct messages and calls**, one to one or in a group, with ringing on every device.
 - **Never miss a thing.** Mentions, replies and DMs in one inbox, as system notifications and as push on your phone.
-- **Make it yours.** Five themes in light and dark, name styles, profile pictures, English and Swedish.
+- **On your phone.** An app for iPhone and Android (in testing), or the web app on your home screen.
+- **Several servers, one app.** The desktop app keeps all your servers side by side, with one call across them.
+- **Make it yours.** Five themes in light and dark, name styles, profile pictures, a status with an emoji, what you are listening to, English and Swedish.
 - **Bring your bots and AI agents.** Bot accounts, API keys and a built-in MCP server let scripts and assistants take part like anyone else.
 
 ## Screenshots
@@ -54,16 +60,37 @@ Shown in your theme (light or dark).
 </picture>
 <p align="center"><em>Settings: five themes, English and Swedish</em></p>
 
+<p align="center">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="screenshots/mobile-sidebar-dark.webp">
+  <img src="screenshots/mobile-sidebar-light.webp" alt="Sidebar in the phone app" width="24%">
+</picture>
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="screenshots/mobile-chat-dark.webp">
+  <img src="screenshots/mobile-chat-light.webp" alt="Channel in the phone app" width="24%">
+</picture>
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="screenshots/mobile-thread-dark.webp">
+  <img src="screenshots/mobile-thread-light.webp" alt="Thread in the phone app" width="24%">
+</picture>
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="screenshots/mobile-dms-dark.webp">
+  <img src="screenshots/mobile-dms-light.webp" alt="Direct message in the phone app" width="24%">
+</picture>
+</p>
+<p align="center"><em>The phone app: sidebar, channel, thread and direct messages</em></p>
+
 ## Get the app
 
 Babbla connects to a Babbla server: you need its address and an invite from someone who runs one.
 
-| Platform | Download                                                       | Notes                                                                                                                                  |
-| -------- | -------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
-| macOS    | `Babbla-X.Y.Z-arm64.dmg` (Apple silicon) or `-x64.dmg` (Intel) | Not yet signed: after moving it to Applications, run `xattr -cr /Applications/Babbla.app` once. It tells you when an update is out.    |
-| Windows  | `Babbla-X.Y.Z-x64.exe`                                         | Updates itself.                                                                                                                        |
-| Linux    | `Babbla-X.Y.Z-x86_64.AppImage`                                 | Make it executable (`chmod +x`) and run it. Updates itself.                                                                            |
-| Phone    | No download                                                    | Open your server's address in the browser. On iPhone, tap **Share** and **Add to Home Screen** to get it as an app with notifications. |
+| Platform   | Download                                                       | Notes                                                                                                                                              |
+| ---------- | -------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| macOS      | `Babbla-X.Y.Z-arm64.dmg` (Apple silicon) or `-x64.dmg` (Intel) | Signed and notarized. Updates itself. Coming from v0.1.7 or older (unsigned)? Install the latest by hand once.                                     |
+| Windows    | `Babbla-X.Y.Z-x64.exe`                                         | Updates itself. SmartScreen may ask the first time: **More info > Run anyway**.                                                                    |
+| Linux      | `Babbla-X.Y.Z-x86_64.AppImage`                                 | Make it executable (`chmod +x`) and run it. Updates itself.                                                                                        |
+| Arch Linux | `Babbla-X.Y.Z-x64.pacman`                                      | `sudo pacman -U Babbla-X.Y.Z-x64.pacman` installs it to `/opt/babbla`. Updates itself.                                                             |
+| Phone      | The iPhone and Android app is in testing                       | Until then, open your server's address in the browser. On iPhone, tap **Share** and **Add to Home Screen** to get it as an app with notifications. |
 
 All downloads are on the [Releases](https://github.com/nikteg/babbla-releases/releases/latest) page. Start the app, enter your server's address and sign in.
 
