@@ -156,6 +156,75 @@
           </picture>
         </article>
 
+        <article class="feature phones">
+          <div class="text">
+            <h3>In your pocket</h3>
+            <p>
+              The app for iPhone and Android has channels, threads, DMs, voice and calls, with push
+              notifications. Or open your server in the phone's browser and add it to the home
+              screen.
+            </p>
+          </div>
+          <div class="phone-row">
+            <picture>
+              <source
+                media="(prefers-color-scheme: dark)"
+                srcset="screenshots/mobile-sidebar-dark.webp"
+              />
+              <img
+                class="shot phone-shot"
+                src="screenshots/mobile-sidebar-light.webp"
+                alt="The sidebar with channels, direct messages and unread badges"
+                loading="lazy"
+                width="804"
+                height="1746"
+              />
+            </picture>
+            <picture>
+              <source
+                media="(prefers-color-scheme: dark)"
+                srcset="screenshots/mobile-chat-dark.webp"
+              />
+              <img
+                class="shot phone-shot"
+                src="screenshots/mobile-chat-light.webp"
+                alt="A channel on a phone"
+                loading="lazy"
+                width="804"
+                height="1746"
+              />
+            </picture>
+            <picture>
+              <source
+                media="(prefers-color-scheme: dark)"
+                srcset="screenshots/mobile-thread-dark.webp"
+              />
+              <img
+                class="shot phone-shot"
+                src="screenshots/mobile-thread-light.webp"
+                alt="A thread on a phone"
+                loading="lazy"
+                width="804"
+                height="1746"
+              />
+            </picture>
+            <picture>
+              <source
+                media="(prefers-color-scheme: dark)"
+                srcset="screenshots/mobile-dms-dark.webp"
+              />
+              <img
+                class="shot phone-shot"
+                src="screenshots/mobile-dms-light.webp"
+                alt="A direct message on a phone"
+                loading="lazy"
+                width="804"
+                height="1746"
+              />
+            </picture>
+          </div>
+        </article>
+
         <ul class="more">
           <li>
             <strong>Remote co-op:</strong> share a game, hand out controller slots, play together
@@ -167,7 +236,7 @@
           <li><strong>Sign-in:</strong> password, GitHub, Google, Microsoft or OpenID Connect</li>
           <li><strong>Themes:</strong> five of them, in English and Swedish</li>
           <li><strong>Bots and AI agents:</strong> API keys and a built-in MCP server</li>
-          <li><strong>On phones:</strong> installs as a web app, no store needed</li>
+          <li><strong>On phones:</strong> an app for iPhone and Android, or the web app</li>
         </ul>
       </section>
 
@@ -204,6 +273,13 @@
             href="https://github.com/nikteg/babbla-releases/releases/latest"
           >
             <strong>Linux</strong><span>AppImage</span>
+          </a>
+          <a
+            class="platform"
+            data-asset="x64.pacman"
+            href="https://github.com/nikteg/babbla-releases/releases/latest"
+          >
+            <strong>Arch Linux</strong><span>pacman package</span>
           </a>
         </div>
         <p class="note">

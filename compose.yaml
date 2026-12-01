@@ -13,6 +13,12 @@
 # Put a TLS reverse proxy (for example Caddy) in front: chat.example.com to port 8000 and
 # livekit.example.com to port 7880, both with websockets. Forward TCP 7881 and UDP 7882 on the
 # router to this host for voice and video over the internet.
+# Behind corporate firewalls that let only HTTPS out, calls need TURN over TLS on 443: set
+# LIVEKIT_TURN_ENABLED=true and LIVEKIT_TURN_DOMAIN=turn.example.com, have the proxy route that
+# name on 443 by SNI to port 5349 with TLS ended there and a PROXY protocol header, and forward
+# UDP 3478 too. In nginx: a `stream` server on 443 with `ssl_preread on` that sends the TURN
+# name to a TLS server (`listen ... ssl proxy_protocol`) with `proxy_pass 127.0.0.1:5349;
+# proxy_protocol on;`, and every other name to the HTTPS server.
 # Update: docker compose pull && docker compose up -d. Pin a version with BABBLA_VERSION=X.Y.Z.
 
 x-logging: &logging
@@ -54,6 +60,8 @@ services:
       # The largest file anyone can upload, in MB (the hard limit). Admins can set a lower
       # soft limit for members in Server settings and can still upload up to this.
       BABBLA_MAX_UPLOAD_MB: ${BABBLA_MAX_UPLOAD_MB:-25}
+      # Settings > Logs and the MCP tool read_server_log for admins (true/false, off by default).
+      BABBLA_SERVER_LOGS: ${BABBLA_SERVER_LOGS:-}
       LIVEKIT_URL: ${LIVEKIT_URL:-ws://localhost:7880}
       LIVEKIT_API_URL: http://livekit:7880
       LIVEKIT_API_KEY: babbla
@@ -118,8 +126,12 @@ services:
       - "${LIVEKIT_PORT:-7880}:7880" # signalling, through the reverse proxy
       - "7881:7881/tcp" # media, straight from clients
       - "7882:7882/udp"
+      - "3478:3478/udp" # TURN over UDP, when LIVEKIT_TURN_ENABLED
+      - "${LIVEKIT_TURN_PORT:-127.0.0.1:5349}:5349" # TURN over TLS, from the proxy (see above)
     environment:
       LIVEKIT_KEYS: "babbla: ${LIVEKIT_API_SECRET}"
+      LIVEKIT_TURN_ENABLED: ${LIVEKIT_TURN_ENABLED:-false}
+      LIVEKIT_TURN_DOMAIN: ${LIVEKIT_TURN_DOMAIN:-}
     volumes:
       - livekit-tools:/tools:ro
       - livekit-logs:/logs
@@ -176,6 +188,13 @@ configs:
       audio:
         update_interval: 200
         smooth_intervals: 2
+      # TURN, on with LIVEKIT_TURN_ENABLED and LIVEKIT_TURN_DOMAIN (see the top of this file).
+      turn:
+        tls_port: 5349
+        external_tls: true
+        proxy_protocol: true
+        proxy_protocol_trusted_cidrs: [127.0.0.1/32, 10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16]
+        udp_port: 3478
       webhook:
         api_key: babbla
         urls:
