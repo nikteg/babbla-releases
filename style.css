@@ -337,8 +337,21 @@ h2 {
   margin: 0 auto;
 }
 
-.server p {
+.server p,
+.server li {
   color: var(--muted);
+}
+
+.server h3 {
+  margin-top: 32px;
+}
+
+.server ul {
+  padding-left: 22px;
+}
+
+.server li + li {
+  margin-top: 8px;
 }
 
 pre {

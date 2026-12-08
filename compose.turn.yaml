@@ -1,0 +1,21 @@
+# TURN for calls behind firewalls that let only HTTPS out, next to compose.yaml from
+# https://babbla.sodapop.se/compose.yaml. Off without this file: LiveKit runs no TURN and no
+# TURN port is published, so a host that already runs coturn (3478, 5349) is left alone.
+#
+# 1. Put this file next to compose.yaml (https://babbla.sodapop.se/compose.turn.yaml).
+# 2. In .env:
+#      COMPOSE_FILE=compose.yaml:compose.turn.yaml
+#      LIVEKIT_TURN_DOMAIN=turn.example.com
+# 3. Have the proxy route that name on 443 by SNI to 127.0.0.1:5349, with TLS ended there and a
+#    PROXY protocol header (see the top of compose.yaml), and forward UDP 3478 on the router.
+# 4. docker compose up -d
+#
+# LIVEKIT_TURN_PORT changes the host address of 5349 (default 127.0.0.1:5349).
+services:
+  livekit:
+    ports:
+      - "3478:3478/udp" # TURN over UDP
+      - "${LIVEKIT_TURN_PORT:-127.0.0.1:5349}:5349" # TURN over TLS, from the proxy
+    environment:
+      LIVEKIT_TURN_ENABLED: "true"
+      LIVEKIT_TURN_DOMAIN: ${LIVEKIT_TURN_DOMAIN:?Set LIVEKIT_TURN_DOMAIN in .env for compose.turn.yaml}

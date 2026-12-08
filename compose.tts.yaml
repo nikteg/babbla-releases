@@ -1,0 +1,59 @@
+# Text to speech in calls (agents and bots, MCP `speak`; docs/architecture.md, Text to speech in
+# calls): the speech engine next to the server. Add this file to the stack:
+#
+#   docker compose -f compose.yaml [-f compose.proxy.yaml] -f compose.tts.yaml up -d
+#
+# or put the list in .env: COMPOSE_FILE=compose.yaml:compose.tts.yaml (Komodo/Portainer: add it
+# to the stack's file list). Nothing here is published: only the server calls the engine, over
+# compose's network, and the text never leaves the host.
+#
+# - speaches: Speaches with Piper's voices, English (Lessac, Ryan, Amy, Alan, Jenny) and Swedish
+#   (NST). Piper is small: about 500 MB of memory with all six loaded and well under a second
+#   per sentence, so a low-power CPU such as an Intel N100 is enough. Piper and espeak-ng are
+#   GPL, so they run only in their own container; the server talks to them over HTTP.
+# - speaches-model: downloads the voices into Speaches once (kept in the speaches-models
+#   volume), then exits. The list matches PIPER_VOICES in the server's features/tts/voices.py;
+#   to offer other voices, change both or set BABBLA_TTS_VOICES.
+#
+# Environment:
+#   BABBLA_TTS_ACCESS  who may speak: everyone (default), moderators (and bots) or bots
+
+x-logging: &logging
+  driver: json-file
+  options: { max-size: "10m", max-file: "5" }
+
+services:
+  babbla:
+    environment:
+      BABBLA_TTS_URL: http://speaches:8000
+    depends_on:
+      speaches:
+        condition: service_started
+
+  speaches:
+    # Pin a released tag once you have tried one: latest moves.
+    image: ghcr.io/speaches-ai/speaches:latest-cpu
+    restart: unless-stopped
+    logging: *logging
+    volumes:
+      - speaches-models:/home/ubuntu/.cache/huggingface/hub
+
+  speaches-model:
+    image: curlimages/curl:8.11.1
+    restart: "no"
+    logging: *logging
+    depends_on:
+      speaches:
+        condition: service_started
+    entrypoint: ["sh", "-c"]
+    command:
+      - >-
+        for i in $$(seq 1 60); do
+        curl -fsS http://speaches:8000/health && break; sleep 5; done;
+        for voice in en_US-lessac-medium en_US-ryan-medium en_US-amy-medium en_GB-alan-medium
+        en_GB-jenny_dioco-medium sv_SE-nst-medium; do
+        curl -fsS -X POST http://speaches:8000/v1/models/speaches-ai/piper-$$voice || exit 1;
+        done
+
+volumes:
+  speaches-models:

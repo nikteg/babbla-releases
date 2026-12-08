@@ -10,15 +10,26 @@
 # 2. docker compose up -d
 # 3. docker compose logs babbla | grep "invite code"   (the first account becomes the admin)
 #
-# Put a TLS reverse proxy (for example Caddy) in front: chat.example.com to port 8000 and
-# livekit.example.com to port 7880, both with websockets. Forward TCP 7881 and UDP 7882 on the
+# Put a TLS reverse proxy (for example Caddy) on this host in front: chat.example.com to
+# 127.0.0.1:8000 and livekit.example.com to 127.0.0.1:7880, both with websockets. Those two
+# ports listen only on the host's loopback; for a proxy on another machine set HTTP_PORT=8000
+# and LIVEKIT_PORT=7880 in .env (and firewall them to that machine). Forward TCP 7881 and UDP 7882 on the
 # router to this host for voice and video over the internet.
-# Behind corporate firewalls that let only HTTPS out, calls need TURN over TLS on 443: set
-# LIVEKIT_TURN_ENABLED=true and LIVEKIT_TURN_DOMAIN=turn.example.com, have the proxy route that
-# name on 443 by SNI to port 5349 with TLS ended there and a PROXY protocol header, and forward
-# UDP 3478 too. In nginx: a `stream` server on 443 with `ssl_preread on` that sends the TURN
+# Behind corporate firewalls that let only HTTPS out, calls need TURN over TLS on 443. It is off
+# (no TURN ports published) unless you add https://babbla.sodapop.se/compose.turn.yaml next to
+# this file and set COMPOSE_FILE=compose.yaml:compose.turn.yaml and
+# LIVEKIT_TURN_DOMAIN=turn.example.com in .env. Have the proxy route that name on 443 by SNI to
+# 127.0.0.1:5349 with TLS ended there and a PROXY protocol header, and forward UDP 3478 too. In nginx: a `stream` server on 443 with `ssl_preread on` that sends the TURN
 # name to a TLS server (`listen ... ssl proxy_protocol`) with `proxy_pass 127.0.0.1:5349;
 # proxy_protocol on;`, and every other name to the HTTPS server.
+# Optional features, each turned on from .env:
+#   Virtual LAN party (old LAN games over the internet, desktop app): COMPOSE_PROFILES=lan and
+#     BABBLA_LAN_LIGHTHOUSE=lan.example.com:4242 (how the apps reach this host over UDP; forward
+#     that UDP port on the router). Runs a Nebula lighthouse and relay next to the server.
+#     LAN_PORT changes the host port (default 4242), BABBLA_LAN_NETWORK the virtual IPv4 range.
+#   Text to speech in calls: compose.tts.yaml, see https://babbla.sodapop.se/compose.tts.yaml.
+#   TURN over TLS: compose.turn.yaml, see above.
+# Several profiles go comma separated: COMPOSE_PROFILES=lan,other.
 # Update: docker compose pull && docker compose up -d. Pin a version with BABBLA_VERSION=X.Y.Z.
 
 x-logging: &logging
@@ -28,18 +39,18 @@ x-logging: &logging
 services:
   babbla:
     image: ghcr.io/nikteg/babbla:${BABBLA_VERSION:-latest}
-    # Gives up after 5 failed starts in a row instead of restarting a failing start forever.
-    restart: on-failure:5
-    # At most 1.5 cores, so a busy or looping server leaves the rest of the host responsive.
-    cpus: 1.5
+    # Comes back after a reboot or a Docker restart.
+    restart: unless-stopped
     logging: *logging
     depends_on:
       # A failed migration stops `docker compose up` here: the running server stays as it was.
       babbla-migrate:
         condition: service_completed_successfully
     ports:
-      # 127.0.0.1:8000 keeps it off the network (only a proxy on the host reaches it).
-      - "${HTTP_PORT:-8000}:8000"
+      # Only on the host's loopback: the TLS proxy on the host forwards to it. HTTP_PORT=8000
+      # publishes it on every interface (plain HTTP, past ufw and firewalld), only for a proxy
+      # on another machine.
+      - "${HTTP_PORT:-127.0.0.1:8000}:8000"
     environment:
       BABBLA_JWT_SECRET: ${BABBLA_JWT_SECRET:?Set BABBLA_JWT_SECRET in .env}
       BABBLA_SERVER_NAME: ${BABBLA_SERVER_NAME:-Babbla}
@@ -62,15 +73,31 @@ services:
       BABBLA_MAX_UPLOAD_MB: ${BABBLA_MAX_UPLOAD_MB:-25}
       # Settings > Logs and the MCP tool read_server_log for admins (true/false, off by default).
       BABBLA_SERVER_LOGS: ${BABBLA_SERVER_LOGS:-}
+      # Text to speech in calls (MCP speak): off unless BABBLA_TTS_URL is set; compose.tts.yaml
+      # (next to this file) runs Piper and sets the URL.
+      BABBLA_TTS_URL: ${BABBLA_TTS_URL:-}
+      BABBLA_TTS_SWEDISH_URL: ${BABBLA_TTS_SWEDISH_URL:-}
+      BABBLA_TTS_API_KEY: ${BABBLA_TTS_API_KEY:-}
+      BABBLA_TTS_VOICES: ${BABBLA_TTS_VOICES:-}
+      BABBLA_TTS_ACCESS: ${BABBLA_TTS_ACCESS:-}
       LIVEKIT_URL: ${LIVEKIT_URL:-ws://localhost:7880}
       LIVEKIT_API_URL: http://livekit:7880
       LIVEKIT_API_KEY: babbla
       LIVEKIT_API_SECRET: ${LIVEKIT_API_SECRET:?Set LIVEKIT_API_SECRET in .env}
       BABBLA_LIVEKIT_LOG_DIR: /livekit-logs
+      # Virtual LAN party: on when BABBLA_LAN_LIGHTHOUSE is set, with COMPOSE_PROFILES=lan for
+      # the lighthouse (see the top of this file).
+      BABBLA_LAN_LIGHTHOUSE: ${BABBLA_LAN_LIGHTHOUSE:-}
+      BABBLA_LAN_NETWORK: ${BABBLA_LAN_NETWORK:-}
+      BABBLA_LAN_LIGHTHOUSE_DIR: /lan-lighthouse
+      BABBLA_NEBULA_LOG_DIR: /nebula-logs
     volumes:
       - babbla-data:/data
       # LiveKit's log (Server admin > Logs > LiveKit), written by the livekit service.
       - livekit-logs:/livekit-logs:ro
+      # The lighthouse's config, written by the server, and its log (Server admin > Logs > Nebula).
+      - lan-lighthouse:/lan-lighthouse
+      - nebula-logs:/nebula-logs:ro
 
   # Runs once before babbla: backs up the database to /data/backups when migrations are pending
   # (the last 5 are kept), then migrates it. The server still checks on start and migrates an
@@ -123,14 +150,13 @@ services:
     entrypoint: ["/tools/logtee", "-file", "/logs/livekit.log", "--", "/livekit-server"]
     command: --config /etc/livekit.yaml
     ports:
-      - "${LIVEKIT_PORT:-7880}:7880" # signalling, through the reverse proxy
+      - "${LIVEKIT_PORT:-127.0.0.1:7880}:7880" # signalling, through the proxy (LIVEKIT_PORT=7880: all interfaces)
       - "7881:7881/tcp" # media, straight from clients
       - "7882:7882/udp"
-      - "3478:3478/udp" # TURN over UDP, when LIVEKIT_TURN_ENABLED
-      - "${LIVEKIT_TURN_PORT:-127.0.0.1:5349}:5349" # TURN over TLS, from the proxy (see above)
+      # TURN's ports (UDP 3478, 5349) only with compose.turn.yaml (see above).
     environment:
       LIVEKIT_KEYS: "babbla: ${LIVEKIT_API_SECRET}"
-      LIVEKIT_TURN_ENABLED: ${LIVEKIT_TURN_ENABLED:-false}
+      LIVEKIT_TURN_ENABLED: ${LIVEKIT_TURN_ENABLED:-false} # compose.turn.yaml also turns it on
       LIVEKIT_TURN_DOMAIN: ${LIVEKIT_TURN_DOMAIN:-}
     volumes:
       - livekit-tools:/tools:ro
@@ -149,6 +175,49 @@ services:
     command: relay
     environment:
       CROC_PASS: ${BABBLA_CROC_PASS:-pass123}
+
+  # Virtual LAN party (COMPOSE_PROFILES=lan): runs once before nebula and copies logtee from the
+  # server image (the Nebula image has no shell to watch its config with).
+  nebula-logtee:
+    image: ghcr.io/nikteg/babbla:${BABBLA_VERSION:-latest}
+    profiles: [lan]
+    user: "0"
+    restart: "no"
+    entrypoint:
+      - sh
+      - -c
+      - cp /usr/local/bin/logtee /tools/logtee.new && mv -f /tools/logtee.new /tools/logtee
+    volumes:
+      - lan-tools:/tools
+
+  # The virtual LAN's lighthouse and relay (COMPOSE_PROFILES=lan). It only introduces peers and
+  # relays for those whose NATs keep them from reaching each other directly. logtee stops it when
+  # the server writes a new config, and restart brings it back with that one.
+  nebula:
+    image: nebulaoss/nebula:1.12.0
+    profiles: [lan]
+    restart: unless-stopped
+    logging: *logging
+    depends_on:
+      babbla:
+        condition: service_healthy
+      nebula-logtee:
+        condition: service_completed_successfully
+    entrypoint:
+      - /tools/logtee
+      - -file
+      - /logs/nebula.log
+      - -restart-on-change
+      - /config/config.yml
+      - --
+      - /nebula
+    command: ["-config", "/config/config.yml"]
+    ports:
+      - "${LAN_PORT:-4242}:4242/udp"
+    volumes:
+      - lan-lighthouse:/config:ro
+      - lan-tools:/tools:ro
+      - nebula-logs:/logs
 
 configs:
   livekit:
@@ -188,7 +257,8 @@ configs:
       audio:
         update_interval: 200
         smooth_intervals: 2
-      # TURN, on with LIVEKIT_TURN_ENABLED and LIVEKIT_TURN_DOMAIN (see the top of this file).
+      # TURN, on only with compose.turn.yaml, which sets LIVEKIT_TURN_ENABLED and
+      # LIVEKIT_TURN_DOMAIN (see the top of this file).
       turn:
         tls_port: 5349
         external_tls: true
@@ -207,3 +277,6 @@ volumes:
   babbla-data:
   livekit-logs:
   livekit-tools:
+  lan-lighthouse:
+  lan-tools:
+  nebula-logs:

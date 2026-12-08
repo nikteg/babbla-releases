@@ -230,6 +230,10 @@
             <strong>Remote co-op:</strong> share a game, hand out controller slots, play together
           </li>
           <li>
+            <strong>Virtual LAN party:</strong> play old LAN games together over the internet, right
+            from a call in the desktop app
+          </li>
+          <li>
             <strong>Notifications:</strong> an inbox, OS notifications and web push, mute per
             channel
           </li>
@@ -306,11 +310,30 @@ EOF
 docker compose up -d
 docker compose logs babbla | grep "invite code"</code></pre>
         <p>
-          Point your proxy at port 8000 for chat.example.com and 7880 for livekit.example.com (both
-          with websockets), and forward TCP 7881 and UDP 7882 to the host for voice. Open the server
-          in a browser and sign up with the invite code from the log: the first account is the
-          admin. To update, run <code>docker compose pull &amp;&amp; docker compose up -d</code>.
+          Point your proxy on the same host at 127.0.0.1:8000 for chat.example.com and
+          127.0.0.1:7880 for livekit.example.com (both with websockets), and forward TCP 7881 and
+          UDP 7882 to the host for voice. Open the server in a browser and sign up with the invite
+          code from the log: the first account is the admin. To update, run
+          <code>docker compose pull &amp;&amp; docker compose up -d</code>.
         </p>
+        <h3>Optional features</h3>
+        <p>Each one is off until you turn it on in <code>.env</code>:</p>
+        <ul>
+          <li>
+            <strong>Virtual LAN party:</strong> <code>COMPOSE_PROFILES=lan</code> and
+            <code>BABBLA_LAN_LIGHTHOUSE=lan.example.com:4242</code>. This runs a Nebula lighthouse
+            and relay next to the server; forward UDP 4242 to the host.
+          </li>
+          <li>
+            <strong>Text to speech in calls:</strong> add
+            <a href="compose.tts.yaml">compose.tts.yaml</a> next to compose.yaml and set
+            <code>COMPOSE_FILE=compose.yaml:compose.tts.yaml</code>.
+          </li>
+          <li>
+            <strong>Calls behind strict firewalls</strong> (TURN over TLS on port 443): add
+            <a href="compose.turn.yaml">compose.turn.yaml</a> and follow the steps at its top.
+          </li>
+        </ul>
         <p class="note">
           Just the image: <code>docker pull ghcr.io/nikteg/babbla</code>. Pin a version with
           <code>BABBLA_VERSION=X.Y.Z</code> in <code>.env</code>.
