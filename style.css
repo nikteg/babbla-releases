@@ -288,6 +288,10 @@ h2 {
   text-align: center;
 }
 
+.download h3 {
+  margin-top: 48px;
+}
+
 .platforms {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
