@@ -240,7 +240,6 @@ configs:
           - mime: audio/red
           - mime: audio/pcmu
           - mime: audio/pcma
-          - mime: video/vp8
           - mime: video/h264
           - mime: video/h264
             fmtp_line: level-asymmetry-allowed=1;packetization-mode=1;profile-level-id=42001f
@@ -250,7 +249,6 @@ configs:
             fmtp_line: level-asymmetry-allowed=1;packetization-mode=1;profile-level-id=4d001f
           - mime: video/h264
             fmtp_line: level-asymmetry-allowed=1;packetization-mode=0;profile-level-id=4d001f
-          - mime: video/vp9
           - mime: video/av1
           - mime: video/h265
           - mime: video/rtx
