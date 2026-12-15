@@ -12,7 +12,7 @@
     "x64.pacman": "latest-linux.yml",
   };
   const FLUTTER = {
-    "universal.dmg": "flutter-mac.yml",
+    "arm64.dmg": "flutter-mac.yml",
     "x64.exe": "flutter.yml",
     "x86_64.AppImage": "flutter-linux.yml",
     "amd64.deb": "flutter-linux.yml",
@@ -36,12 +36,22 @@
     return null;
   }
 
-  // A feed's version and the folder its files are in (their GitHub release), or null.
+  // A feed's version, the folder its files are in (their GitHub release) and their URLs, or null.
   function parseFeed(text) {
     const version = /^version:\s*['"]?([^'"\s]+)/m.exec(text)?.[1];
-    const url = /^\s*-\s+url:\s*['"]?(https:\/\/[^'"\s]+)/m.exec(text)?.[1];
-    if (!version || !url) return null;
-    return { version, folder: url.slice(0, url.lastIndexOf("/") + 1) };
+    const urls = [...text.matchAll(/^\s*-\s+url:\s*['"]?(https:\/\/[^'"\s]+)/gm)].map((m) => m[1]);
+    if (!version || urls.length === 0) return null;
+    return { version, urls, folder: urls[0].slice(0, urls[0].lastIndexOf("/") + 1) };
+  }
+
+  // The feed's file for a suffix: its own name, else the feed's only file of that kind (0.3.30's
+  // Flutter DMG was named universal, bbl-icsyv), else Babbla-<version>-<suffix> in its folder.
+  function fileFor(info, suffix) {
+    const exact = info.urls.find((url) => url.endsWith(`-${suffix}`));
+    if (exact) return exact;
+    const ext = suffix.slice(suffix.lastIndexOf("."));
+    const same = info.urls.filter((url) => url.endsWith(ext));
+    return same.length === 1 ? same[0] : `${info.folder}Babbla-${info.version}-${suffix}`;
   }
 
   const feeds = {};
@@ -67,7 +77,7 @@
       const info = infos[i];
       if (!info) return;
       const suffix = link.getAttribute(attribute);
-      link.href = `${info.folder}Babbla-${info.version}-${suffix}`;
+      link.href = fileFor(info, suffix);
       found[suffix] = { href: link.href, version: info.version };
     });
     return found;
