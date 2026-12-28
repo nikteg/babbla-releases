@@ -1,12 +1,12 @@
-version: 0.3.45
+version: 0.3.46
 files:
-  - url: https://github.com/nikteg/babbla-releases/releases/download/v0.3.45/Babbla-0.3.45-x86_64.AppImage
-    sha512: pY7Zyek/N4CR62BDiM1YiR1iuImTg/FK00ppZseXdAhPagSLv6T8/Oyb2b9XFiomd7vx0MWjSOQ/1DQHvMDcWg==
-    size: 167039349
-    blockMapSize: 176521
-  - url: https://github.com/nikteg/babbla-releases/releases/download/v0.3.45/Babbla-0.3.45-x64.pacman
-    sha512: OxkfYM+w9Lpv/h4ZEgWWhFzbh4YQMeTkXDA8eSn3DTSuGgbu+bDjY6UQU2A/qo8a969qn/Wef/bSoaS9Vi3wKw==
-    size: 130546564
-path: https://github.com/nikteg/babbla-releases/releases/download/v0.3.45/Babbla-0.3.45-x86_64.AppImage
-sha512: pY7Zyek/N4CR62BDiM1YiR1iuImTg/FK00ppZseXdAhPagSLv6T8/Oyb2b9XFiomd7vx0MWjSOQ/1DQHvMDcWg==
-releaseDate: '2026-12-23T19:23:16.466Z'
+  - url: https://github.com/nikteg/babbla-releases/releases/download/v0.3.46/Babbla-0.3.46-x86_64.AppImage
+    sha512: kX3p92roourt3OFN1daA7Erl2jBcTj9ZH4Wi6s+85JVxFBHenJSCT7U8GA07zYd691x5WTVgS3tYE7vL1H6pdw==
+    size: 167039476
+    blockMapSize: 176648
+  - url: https://github.com/nikteg/babbla-releases/releases/download/v0.3.46/Babbla-0.3.46-x64.pacman
+    sha512: RxQ9Vi1vew+KXQ2rm2oVk+vR4qrmXQSAZJGsNIXQMgdGQPRpvyi2fDcgEMG9TIxrydz+stThCbcMYmJ/iXch4Q==
+    size: 130573692
+path: https://github.com/nikteg/babbla-releases/releases/download/v0.3.46/Babbla-0.3.46-x86_64.AppImage
+sha512: kX3p92roourt3OFN1daA7Erl2jBcTj9ZH4Wi6s+85JVxFBHenJSCT7U8GA07zYd691x5WTVgS3tYE7vL1H6pdw==
+releaseDate: '2026-12-28T12:41:15.667Z'

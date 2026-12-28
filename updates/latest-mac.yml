@@ -1,11 +1,11 @@
-version: 0.3.45
+version: 0.3.46
 files:
-  - url: https://github.com/nikteg/babbla-releases/releases/download/v0.3.45/Babbla-0.3.45-arm64.zip
-    sha512: knGJpPF3ZUAVqvlVZdYi83u5t8tA7yR+gAmSuH3mOGjjfUmzdp4NTx0ZBSqixZqToQ9oaSWqJcDLUB1MiCLklQ==
-    size: 155074350
-  - url: https://github.com/nikteg/babbla-releases/releases/download/v0.3.45/Babbla-0.3.45-arm64.dmg
-    sha512: EPk+kNXINkYWl5P9GBgkwLlqNHOMU6xMcQbbfkK74pGMYda61wNv6MwjTTKQ9yeGtwajY+eu70yI4w4fykClBg==
-    size: 162752563
-path: https://github.com/nikteg/babbla-releases/releases/download/v0.3.45/Babbla-0.3.45-arm64.zip
-sha512: knGJpPF3ZUAVqvlVZdYi83u5t8tA7yR+gAmSuH3mOGjjfUmzdp4NTx0ZBSqixZqToQ9oaSWqJcDLUB1MiCLklQ==
-releaseDate: '2026-12-23T19:33:58.199Z'
+  - url: https://github.com/nikteg/babbla-releases/releases/download/v0.3.46/Babbla-0.3.46-arm64.zip
+    sha512: Yn1ndhjYS9qTf/6vE5j17K3jliwNYWy8mu1sWHdwvw42Bz7qUeog+c2F1LkLImyqOjyyy84Qjmo01SDnlr/MMw==
+    size: 155074738
+  - url: https://github.com/nikteg/babbla-releases/releases/download/v0.3.46/Babbla-0.3.46-arm64.dmg
+    sha512: tyZ22Czxv9DpHXp4x8f0Z/6X9Inr0o482z6MGNzIz850L+sAN3JFvyIRABFbxl0XuGJYg2kLS7YXxpAv8PO52A==
+    size: 162775474
+path: https://github.com/nikteg/babbla-releases/releases/download/v0.3.46/Babbla-0.3.46-arm64.zip
+sha512: Yn1ndhjYS9qTf/6vE5j17K3jliwNYWy8mu1sWHdwvw42Bz7qUeog+c2F1LkLImyqOjyyy84Qjmo01SDnlr/MMw==
+releaseDate: '2026-12-28T12:51:33.778Z'
