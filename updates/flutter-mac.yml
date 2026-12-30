@@ -1,11 +1,11 @@
-version: 0.3.48-flutter.1
+version: 0.3.49-flutter.1
 files:
-  - url: https://github.com/nikteg/babbla-releases/releases/download/v0.3.48/Babbla-0.3.48-flutter.1-arm64.zip
-    sha512: mXI1SHjHRE/4vw+BvVdDRicY6wppck8HPAZLubY9Kd1bwy4J8HmN86kLzdJGOftyxqfQSFuZtqvpWUOiX7/w2A==
-    size: 54094630
-  - url: https://github.com/nikteg/babbla-releases/releases/download/v0.3.48/Babbla-0.3.48-flutter.1-arm64.dmg
-    sha512: /awQyKENcQx/ODz3hpjaPw/7VDt4CGXyVzI82Yr1ncVBRltUHaNXf3KJtd4V4bLpuc4RuUXR12rH4W5agPSRBQ==
-    size: 58018908
-path: https://github.com/nikteg/babbla-releases/releases/download/v0.3.48/Babbla-0.3.48-flutter.1-arm64.zip
-sha512: mXI1SHjHRE/4vw+BvVdDRicY6wppck8HPAZLubY9Kd1bwy4J8HmN86kLzdJGOftyxqfQSFuZtqvpWUOiX7/w2A==
-releaseDate: '2026-12-30T16:09:32.684Z'
+  - url: https://github.com/nikteg/babbla-releases/releases/download/v0.3.49/Babbla-0.3.49-flutter.1-arm64.zip
+    sha512: vmCTIAnd1Dop/1Iqh7/cwBPZXBZp9q3RFpWMapRmFALP3+yh59y2CgoLFbOtiV27Pr2Hv9/o6IyKe/BBchltoQ==
+    size: 54112139
+  - url: https://github.com/nikteg/babbla-releases/releases/download/v0.3.49/Babbla-0.3.49-flutter.1-arm64.dmg
+    sha512: YzXAYrM+hrgwWdBeySjwrsK3YXRx8wYH4vUkqcw8xPg6Dzc+Q5rY4cp8X98G4c21Qt23MXcRJx/3RVyt/8z99w==
+    size: 58054426
+path: https://github.com/nikteg/babbla-releases/releases/download/v0.3.49/Babbla-0.3.49-flutter.1-arm64.zip
+sha512: vmCTIAnd1Dop/1Iqh7/cwBPZXBZp9q3RFpWMapRmFALP3+yh59y2CgoLFbOtiV27Pr2Hv9/o6IyKe/BBchltoQ==
+releaseDate: '2026-12-30T21:07:29.776Z'
